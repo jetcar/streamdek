@@ -1,5 +1,7 @@
 export type CardStatus = 'asking' | 'thinking' | 'error' | 'scheduled' | 'update' | 'done' | 'idle';
 
+export type Provider = 'codex' | 'claude' | 'antigravity' | 'deepseek' | 'opencode';
+
 export interface ThreadRecord {
   id: string;
   parentId?: string;
@@ -9,7 +11,7 @@ export interface ThreadRecord {
   updatedAt: number;
   turnStatus?: string;
   hasQuestions?: boolean;
-  provider?: 'codex' | 'claude';
+  provider?: Provider;
   routineName?: string;
 }
 
@@ -28,6 +30,8 @@ export type DeckTarget =
   | { kind: 'url'; value: string }
   | { kind: 'claude-session'; sessionId: string };
 
+export type CardSource = 'thread' | 'automation' | 'claude' | 'antigravity' | 'deepseek' | 'opencode' | 'update';
+
 export interface DeckCard {
   id: string;
   title: string;
@@ -35,7 +39,7 @@ export interface DeckCard {
   status: CardStatus;
   timestamp: number;
   target: DeckTarget;
-  source: 'thread' | 'automation' | 'claude' | 'update';
+  source: CardSource;
 }
 
 export interface CodexSnapshot {

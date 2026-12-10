@@ -55,6 +55,16 @@ export function cardTextLines(card: DeckCard): [string, string] {
     : titleLines(card.title);
 }
 
+const SOURCE_PREFIX: Record<DeckCard['source'], string> = {
+  thread: '',
+  automation: 'AUTO ',
+  claude: 'CLAUDE ',
+  antigravity: 'AGY ',
+  deepseek: 'DSH ',
+  opencode: 'OC ',
+  update: 'RELEASE ',
+};
+
 export async function renderCard(card: DeckCard, size: number, now = Date.now()): Promise<Buffer> {
   const theme = THEME[card.status];
   const [lineOne, lineTwo] = cardTextLines(card);
@@ -65,7 +75,7 @@ export async function renderCard(card: DeckCard, size: number, now = Date.now())
       <text x="5" y="17" fill="${theme.accent}" font-family="Arial, sans-serif" font-size="7" font-weight="700">${theme.label}</text>
       <text x="5" y="34" fill="#ffffff" font-family="Arial, sans-serif" font-size="10" font-weight="700">${escapeXml(lineOne)}</text>
       <text x="5" y="46" fill="${card.subtitle ? '#c7d0da' : '#ffffff'}" font-family="Arial, sans-serif" font-size="${card.subtitle ? '7' : '10'}" font-weight="${card.subtitle ? '400' : '700'}">${escapeXml(lineTwo)}</text>
-      <text x="5" y="64" fill="#aeb8c4" font-family="Arial, sans-serif" font-size="8">${card.source === 'automation' ? 'AUTO ' : card.source === 'claude' ? 'CLAUDE ' : card.source === 'update' ? 'RELEASE ' : ''}${relativeTime(card.timestamp, now)}</text>
+      <text x="5" y="64" fill="#aeb8c4" font-family="Arial, sans-serif" font-size="8">${SOURCE_PREFIX[card.source]}${relativeTime(card.timestamp, now)}</text>
     </svg>
   `);
 

@@ -179,6 +179,38 @@ describe('buildCards', () => {
     });
   });
 
+  it('creates cards with deep links for Antigravity, DeepSeek Harness, and OpenCode', () => {
+    const snapshot: CodexSnapshot = {
+      threads: [
+        thread({ id: 'conv-1', provider: 'antigravity', turnStatus: 'inProgress', updatedAt: NOW }),
+        thread({ id: 'dsh-1', provider: 'deepseek', turnStatus: 'inProgress', hasQuestions: true, updatedAt: NOW - 1_000 }),
+        thread({ id: 'ses_1', provider: 'opencode', turnStatus: 'completed', updatedAt: NOW - 2_000 }),
+      ],
+      automations: [],
+    };
+    const cards = buildCards(snapshot, { now: NOW });
+    expect(cards).toMatchObject([
+      {
+        id: 'antigravity:conv-1',
+        source: 'antigravity',
+        status: 'thinking',
+        target: { kind: 'url', value: 'antigravity://conversation/conv-1' },
+      },
+      {
+        id: 'deepseek:dsh-1',
+        source: 'deepseek',
+        status: 'asking',
+        target: { kind: 'url', value: 'dsh://session/dsh-1' },
+      },
+      {
+        id: 'opencode:ses_1',
+        source: 'opencode',
+        status: 'done',
+        target: { kind: 'url', value: 'opencode://session/ses_1' },
+      },
+    ]);
+  });
+
   it('carries the latest response into session cards', () => {
     const snapshot: CodexSnapshot = {
       threads: [thread({ subtitle: 'Tests pass and the release is ready.' })],
