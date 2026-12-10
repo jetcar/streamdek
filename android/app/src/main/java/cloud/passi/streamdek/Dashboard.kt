@@ -169,7 +169,16 @@ private fun AgentCardView(card: AgentCard, open: () -> Unit) {
         }
         Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth()) {
-            Text(if (card.source == "claude") "CLAUDE" else "", color = theme.accent, fontSize = 9.sp)
+            val badge = when (card.source) {
+                "claude" -> "CLAUDE"
+                "antigravity" -> "AGY"
+                "deepseek" -> "DSH"
+                "opencode" -> "OPENCODE"
+                "automation" -> "AUTO"
+                "update" -> "UPDATE"
+                else -> ""
+            }
+            Text(badge, color = theme.accent, fontSize = 9.sp)
             Spacer(Modifier.weight(1f))
             Text(relativeAge(card.timestamp), color = Muted, fontSize = 9.sp)
         }

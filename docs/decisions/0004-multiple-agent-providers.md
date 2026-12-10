@@ -6,7 +6,11 @@ Accepted
 
 ## Decision
 
-Normalize Codex tasks and Claude Code sessions into the existing thread record and card model. Provider-specific readers remain separate and read only local state. Cards carry a typed target: Codex cards open desktop deep links, while Claude cards launch `claude --resume <session-id>` in a native terminal.
+Normalize Codex tasks, Claude Code sessions, Antigravity conversations, DeepSeek Harness sessions, and OpenCode sessions into the existing thread record and card model. Provider-specific readers remain separate and read only local state. Cards carry a typed target: Codex, Antigravity (`antigravity://`), DeepSeek Harness (`dsh://`), and OpenCode (`opencode://`) cards open desktop deep links, while Claude cards launch `claude --resume <session-id>` in a native terminal.
+
+- **Antigravity**: Reads `~/.gemini/antigravity/conversation_summaries.db` (read-only SQLite), folding subagents (`parent_conversation_id` / `nesting_depth > 0`) into their root conversation.
+- **DeepSeek Harness**: Reads `~/.dsh/storages/session_projcache/sessions/*.json` (excluding archived sessions from `workspace.json`), falling back to multi-frame zstd-compressed `~/.dsh/sessions/*/*/session.v4.jsonl.zstd` logs via Node's built-in `zlib.zstdDecompressSync`.
+- **OpenCode**: Reads `~/.local/share/opencode/opencode.db` (`session_v2` and active `question` tool calls in `session_part`), folding child sessions (`parent_id`) into their root session.
 
 Claude Code sessions are discovered from recent JSONL transcripts below `~/.claude/projects`. Completed responses, API errors, active tool work, and explicit `AskUserQuestion` or `ExitPlanMode` tool calls map to the shared card statuses. The reader caches unchanged transcripts and ignores files older than the configured stale interval.
 

@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { approvalLauncher, claudeDirectory, claudeLauncher, codexDirectory, deviceApprovalCommand, notificationCommand, opener, runtimeDirectory } from '../src/platform.js';
+import {
+  antigravityDirectory,
+  approvalLauncher,
+  claudeDirectory,
+  claudeLauncher,
+  codexDirectory,
+  deepseekDirectory,
+  deviceApprovalCommand,
+  notificationCommand,
+  opencodeDirectory,
+  opener,
+  runtimeDirectory,
+} from '../src/platform.js';
 
 describe('runtimeDirectory', () => {
   it('uses the native state location on every supported platform', () => {
@@ -25,6 +37,28 @@ describe('claudeDirectory', () => {
   it('honours CLAUDE_CONFIG_DIR and falls back to the home directory', () => {
     expect(claudeDirectory({ CLAUDE_CONFIG_DIR: '/opt/claude' }, '/home/me', 'linux')).toBe('/opt/claude');
     expect(claudeDirectory({}, '/home/me', 'linux')).toBe('/home/me/.claude');
+  });
+});
+
+describe('antigravityDirectory', () => {
+  it('honours ANTIGRAVITY_HOME and falls back to ~/.gemini/antigravity', () => {
+    expect(antigravityDirectory({ ANTIGRAVITY_HOME: '/opt/agy' }, '/home/me', 'linux')).toBe('/opt/agy');
+    expect(antigravityDirectory({}, '/home/me', 'linux')).toBe('/home/me/.gemini/antigravity');
+  });
+});
+
+describe('deepseekDirectory', () => {
+  it('honours DSH_HOME and falls back to ~/.dsh', () => {
+    expect(deepseekDirectory({ DSH_HOME: '/opt/dsh' }, '/home/me', 'linux')).toBe('/opt/dsh');
+    expect(deepseekDirectory({}, '/home/me', 'linux')).toBe('/home/me/.dsh');
+  });
+});
+
+describe('opencodeDirectory', () => {
+  it('honours OPENCODE_DATA_DIR, XDG_DATA_HOME, and falls back to ~/.local/share/opencode', () => {
+    expect(opencodeDirectory({ OPENCODE_DATA_DIR: '/opt/oc' }, '/home/me', 'linux')).toBe('/opt/oc');
+    expect(opencodeDirectory({ XDG_DATA_HOME: '/data' }, '/home/me', 'linux')).toBe('/data/opencode');
+    expect(opencodeDirectory({}, '/home/me', 'linux')).toBe('/home/me/.local/share/opencode');
   });
 });
 

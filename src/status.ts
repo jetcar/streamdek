@@ -1,4 +1,4 @@
-import type { AutomationRecord, CardStatus, CodexSnapshot, DeckCard, ThreadRecord } from './types.js';
+import type { AutomationRecord, CardSource, CardStatus, CodexSnapshot, DeckCard, DeckTarget, Provider, ThreadRecord } from './types.js';
 import type { UpdateInfo } from './update.js';
 
 export interface CardOptions {
@@ -22,6 +22,19 @@ function automationStatus(automation: AutomationRecord): CardStatus {
   return 'scheduled';
 }
 
+function providerTarget(provider: Provider, id: string): DeckTarget {
+  const encoded = encodeURIComponent(id);
+  if (provider === 'claude') return { kind: 'claude-session', sessionId: id };
+  if (provider === 'antigravity') return { kind: 'url', value: `antigravity://conversation/${encoded}` };
+  if (provider === 'deepseek') return { kind: 'url', value: `dsh://session/${encoded}` };
+  if (provider === 'opencode') return { kind: 'url', value: `opencode://session/${encoded}` };
+  return { kind: 'url', value: `codex://threads/${encoded}` };
+}
+
+function providerSource(provider: Provider): CardSource {
+  return provider === 'codex' ? 'thread' : provider;
+}
+
 function threadCard(thread: ThreadRecord): DeckCard {
   const provider = thread.provider ?? 'codex';
   return {
@@ -32,10 +45,8 @@ function threadCard(thread: ThreadRecord): DeckCard {
     subtitle: thread.subtitle,
     status: threadStatus(thread),
     timestamp: thread.updatedAt,
-    target: provider === 'claude'
-      ? { kind: 'claude-session', sessionId: thread.id }
-      : { kind: 'url', value: `codex://threads/${encodeURIComponent(thread.id)}` },
-    source: provider === 'claude' ? 'claude' : 'thread',
+    target: providerTarget(provider, thread.id),
+    source: providerSource(provider),
   };
 }
 
@@ -101,13 +112,13 @@ function aggregateTaskStatus(root: ThreadRecord, members: ThreadRecord[]): Pick<
 
 export function aggregateCodexTaskTrees(threads: ThreadRecord[]): ThreadRecord[] {
   const codexById = new Map(
-    threads.filter((thread) => thread.provider !== 'claude').map((thread) => [thread.id, thread]),
+    threads.filter((thread) => (thread.provider ?? 'codex') === 'codex').map((thread) => [thread.id, thread]),
   );
   const groups = new Map<string, ThreadRecord[]>();
   const visible: ThreadRecord[] = [];
 
   for (const thread of threads) {
-    if (thread.provider === 'claude') {
+    if ((thread.provider ?? 'codex') !== 'codex') {
       visible.push(thread);
       continue;
     }
