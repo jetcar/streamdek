@@ -41,6 +41,39 @@ export function claudeDirectory(
     : path.join(home, '.claude');
 }
 
+export function antigravityDirectory(
+  env: NodeJS.ProcessEnv = process.env,
+  home = homedir(),
+  platform = process.platform,
+): string {
+  const path = platform === 'win32' ? win32 : posix;
+  return env.ANTIGRAVITY_HOME && path.isAbsolute(env.ANTIGRAVITY_HOME)
+    ? env.ANTIGRAVITY_HOME
+    : path.join(home, '.gemini', 'antigravity');
+}
+
+export function deepseekDirectory(
+  env: NodeJS.ProcessEnv = process.env,
+  home = homedir(),
+  platform = process.platform,
+): string {
+  const path = platform === 'win32' ? win32 : posix;
+  return env.DSH_HOME && path.isAbsolute(env.DSH_HOME)
+    ? env.DSH_HOME
+    : path.join(home, '.dsh');
+}
+
+export function opencodeDirectory(
+  env: NodeJS.ProcessEnv = process.env,
+  home = homedir(),
+  platform = process.platform,
+): string {
+  const path = platform === 'win32' ? win32 : posix;
+  if (env.OPENCODE_DATA_DIR && path.isAbsolute(env.OPENCODE_DATA_DIR)) return env.OPENCODE_DATA_DIR;
+  if (env.XDG_DATA_HOME && path.isAbsolute(env.XDG_DATA_HOME)) return path.join(env.XDG_DATA_HOME, 'opencode');
+  return path.join(home, '.local', 'share', 'opencode');
+}
+
 export function opener(platform = process.platform): { command: string; args: (url: string) => string[] } {
   const supported = platform as SupportedPlatform;
   if (supported === 'win32') return { command: 'cmd.exe', args: (url) => ['/d', '/s', '/c', 'start', '""', url] };

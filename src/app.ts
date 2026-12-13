@@ -1,8 +1,11 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { AntigravityStateReader } from './antigravity-state.js';
 import { CodexStateReader } from './codex-state.js';
 import { ClaudeStateReader } from './claude-state.js';
+import { DeepSeekStateReader } from './deepseek-state.js';
 import { DeckController } from './deck.js';
+import { OpenCodeStateReader } from './opencode-state.js';
 import { approveDeckTarget, openDeckTarget, requestDeviceApproval, runtimeDirectory } from './platform.js';
 import { buildCards, stabilizeActiveCards } from './status.js';
 import { withTimeout } from './timeout.js';
@@ -47,6 +50,9 @@ writeFileSync(pidPath, String(process.pid));
 
 const reader = new CodexStateReader();
 const claudeReader = new ClaudeStateReader();
+const antigravityReader = new AntigravityStateReader();
+const deepseekReader = new DeepSeekStateReader();
+const opencodeReader = new OpenCodeStateReader();
 const controller = new DeckController(log);
 const updates = new UpdateChecker(installedVersion());
 const wifi = new WifiServer({
@@ -106,8 +112,22 @@ async function tick(): Promise<void> {
   }
 
   try {
-    const snapshot = reader.read();
-    snapshot.threads.push(...claudeReader.read(Date.now() - staleHours * 60 * 60 * 1_000));
+    const updatedAfter = Date.now() - staleHours * 60 * 60 * 1_000;
+    const readSafe = <T>(name: string, fn: () => T, fallback: T): T => {
+      try {
+        return fn();
+      } catch (error) {
+        logThrottled(`${name} read failed`, error);
+        return fallback;
+      }
+    };
+    const snapshot = readSafe('Codex', () => reader.read(), { threads: [], automations: [] });
+    snapshot.threads.push(
+      ...readSafe('Claude', () => claudeReader.read(updatedAfter), []),
+      ...readSafe('Antigravity', () => antigravityReader.read(updatedAfter), []),
+      ...readSafe('DeepSeek Harness', () => deepseekReader.read(updatedAfter), []),
+      ...readSafe('OpenCode', () => opencodeReader.read(updatedAfter), []),
+    );
     const cardOptions = { staleAfterMs: staleHours * 60 * 60 * 1_000, update: updates.available };
     const deckCards = buildCards(snapshot, { ...cardOptions, limit: 15 });
     wifiCards = stabilizeActiveCards(wifiCards, buildCards(snapshot, { ...cardOptions, limit: 100 }));
